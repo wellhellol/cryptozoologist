@@ -37,6 +37,25 @@ describe Cryptozoologist::Dictionaries do
     end
   end
 
+  context 'word lists' do
+    lists = [
+      :animals, :colors, :clothing, :quantity, :filler, :punctuation,
+      :addresses, :states, :cities, :first_name, :last_name
+    ]
+
+    lists.each do |list|
+      it "has no repeated words in #{list}" do
+        words = Cryptozoologist::Dictionaries.send(list)
+        expect(words.tally.select { |_word, count| count > 1 }.keys).to eq([])
+      end
+    end
+
+    it 'keeps addresses and cities with the other lists' do
+      expect(Cryptozoologist::Dictionaries.const_defined?(:Addresses, false)).to be true
+      expect(Cryptozoologist::Dictionaries.const_defined?(:Cities, false)).to be true
+    end
+  end
+
   subdictionaries.each do |type, subdictionary|
     context "##{type}" do
       it 'has a word list' do

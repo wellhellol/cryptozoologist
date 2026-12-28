@@ -3,7 +3,7 @@
 | It... | does this |
 | -- | -- |
 | Returns | String |
-| Respects config? | NO |
+| Respects config? | Exclusions only: animals, `:words`, and `:terminologies` |
 | Arguments | none |
 
 ## Description

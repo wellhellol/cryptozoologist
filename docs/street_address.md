@@ -3,14 +3,12 @@
 | It... | does this |
 | -- | -- |
 | Returns | String |
-| Respects config? | NO |
+| Respects config? | Animal exclusions only |
 | Arguments | none |
 
 ## Description
 
 `Cryptozoologist.street_address` returns a string formatted to _US street address standards_ (house number and street name) using the animal dictionaries.
-
-**Note:** ignores animal subdictionary exclusions!
 
 Haven't you always wanted a cool address like 12 Pygmy Puff Court? Me, too. 
 

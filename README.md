@@ -1,4 +1,4 @@
-# Cryptozoologist [![Build Status](https://travis-ci.org/feministy/cryptozoologist.svg?branch=master)](https://travis-ci.org/feministy/cryptozoologist)
+# Cryptozoologist [![CI](https://github.com/wellhellol/cryptozoologist/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/wellhellol/cryptozoologist/actions/workflows/ci.yml)
 
 Cryptozoologist generates random strings from animal, clothing item, and color pairings, as well as lorem ipsum style sentences.
 

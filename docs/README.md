@@ -6,3 +6,5 @@
 - [`Cryptozoologist.random`](random.md)
 - [`Cryptozoologist.street_address`](street_address.md)
 - [`Cryptozoologist.city`](city.md)
+- [`Cryptozoologist.state`](state.md)
+- [`Cryptozoologist.full_name`](full_name.md)

@@ -40,7 +40,7 @@ module Cryptozoologist
     end
 
     # Generates a string for a street address with a number and street. Only
-    # uses animal dictionaries and does not respect config exclusions.
+    # uses animal dictionaries, and respects animal exclusions.
     #
     def street_address
       number = rand(1..9000)
@@ -51,11 +51,13 @@ module Cryptozoologist
 
     # Generates a string for a U.S. state name which is partially replaced by
     # alliterative words from other dictionaries (e.g. "Oregon" can become "Oregoose" or "Orabbit")
-    # Does not respect config exclusions
-    # Note: optional arguments desired_library is an String containing the single replacement word of your choice
-    # desired_state is a String of the specific state name of your choice
-    #{}`desired_replace_index` is an integer that allows you to specify whether the first
-    #or second word will be replaced, or in the case of a one-word state - which letter is replaced
+    # Respects animal and color exclusions.
+    #
+    # Every argument is optional:
+    # - desired_state is the state name to change
+    # - desired_library is a replacement word, or an array of dictionary names to pick one from
+    # - desired_replace_index is the position to replace: a letter in a one-word state, or a word
+    #   in a two-word state
     def state(desired_state, desired_library, desired_replace_index)
       libraries = desired_library || [:animals, :clothing, :colors]
       state_name = desired_state || Dictionary.states.sample
@@ -70,8 +72,8 @@ module Cryptozoologist
 
     def city
       exclude = Cryptozoologist.configuration.exclude
-      cities_words = Cryptozoologist::Cities::Words.list
-      cities_terminologies = Cryptozoologist::Cities::Terminologies.list
+      cities_words = Dictionaries::Cities::Words.list
+      cities_terminologies = Dictionaries::Cities::Terminologies.list
       words_formatted = exclude.include?(:words) ? [] : cities_words.map { |word| " #{word.capitalize}" }
       terminologies = exclude.include?(:terminologies) ? [] : cities_terminologies
       city_labels =  words_formatted + terminologies
