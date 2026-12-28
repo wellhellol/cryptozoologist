@@ -17,7 +17,7 @@ Configuration blocks look like this:
   Cryptozoologist.configure do |config|
     config.exclude = []
     config.include = []
-    config.order = []
+    config.order = [:colors, :animals, :clothing]
     config.delimiter = ''
   end
 ```
@@ -33,7 +33,7 @@ Configuration blocks look like this:
 
 Options: array of symbols
 
-- `:quantity`: adds words from the `Quantity` dictionary to the start of your string when calling the `random` method
+- `:quantity`: adds words from the `Quantity` dictionary to the start of your string when calling the `random` method, and mixes them into your sentences when calling the [`lorem`](lorem.md) method
 
 Example:
 
