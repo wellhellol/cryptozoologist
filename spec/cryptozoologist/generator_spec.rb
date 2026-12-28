@@ -52,6 +52,16 @@ describe Cryptozoologist do
     end
   end
 
+  context '#random with words that contain spaces' do
+    it 'puts the delimiter in place of every space' do
+      allow(Cryptozoologist::Dictionary).to receive(:colors).and_return(["burnt orange"])
+      allow(Cryptozoologist::Dictionary).to receive(:animals).and_return(["giant sloth"])
+      allow(Cryptozoologist::Dictionary).to receive(:clothing).and_return(["trench coat"])
+
+      expect(Cryptozoologist.random).to eq("burnt-orange-giant-sloth-trench-coat")
+    end
+  end
+
   context '#random with a repeated list in the order' do
     it 'puts a delimiter between every word' do
       allow(Cryptozoologist::Dictionary).to receive(:animals).and_return(["sloth"])
@@ -103,6 +113,43 @@ describe Cryptozoologist do
 
     it 'handles a replacement word shorter than the remainder of the state name' do
       expect(Cryptozoologist.state("Oregon", "Rat", 1)).to eq('Orategon')
+    end
+
+    it 'keeps the rest of the name when the first letter is replaced' do
+      expect(Cryptozoologist.state("Utah", "unicorn", 0)).to eq('Unicorntah')
+    end
+
+    it 'keeps the rest of the name when the replacement is exactly as long' do
+      expect(Cryptozoologist.state("Oregon", "Rat", 3)).to eq('Oreraton')
+    end
+
+    it 'replaces a word with a capitalized match from the requested list' do
+      allow(Cryptozoologist::Dictionary).to receive(:colors).and_return(["orange", "navy"])
+      allow(Cryptozoologist::Dictionary).to receive(:animals).and_return(["newt"])
+
+      expect(Cryptozoologist.state("New York", [:colors], 0)).to eq('Navy York')
+    end
+
+    it 'tries every requested list before giving up' do
+      allow(Cryptozoologist::Dictionary).to receive(:colors).and_return(["onyx"])
+      allow(Cryptozoologist::Dictionary).to receive(:clothing).and_return(["hat"])
+      allow(Cryptozoologist::Dictionary).to receive(:animals).and_return(["sloth"])
+
+      states = Array.new(50) { Cryptozoologist.state("Oregon", [:colors, :clothing], 0) }
+      expect(states.uniq).to eq(['Onyxregon'])
+    end
+
+    it 'replaces either word of a two word state' do
+      states = Array.new(200) { Cryptozoologist.state("New York") }
+
+      expect(states).to include(a_string_ending_with(" York"), a_string_starting_with("New "))
+    end
+
+    it 'never picks the last letter' do
+      allow(Cryptozoologist::Dictionary).to receive_messages(colors: ["sage"], clothing: ["sash"], animals: ["sloth"])
+
+      expect { Cryptozoologist.state("Kansas", [:animals], 5) }.not_to raise_error
+      expect { Cryptozoologist.state("Texas") }.to raise_error(ArgumentError, /Texas/)
     end
 
     it 'accepts a frozen state name' do
