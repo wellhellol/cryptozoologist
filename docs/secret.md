@@ -12,3 +12,6 @@ The complete list of dictionaries includes:
 * `Cryptozoologist::Dictionary.punctuation`
 * `Cryptozoologist::Dictionary.addresses` ("Lane", "Street", etc - I don't know what this part of an address is called!)
 * `Cryptozoologist::Dictionary.cities`
+* `Cryptozoologist::Dictionary.states`
+* `Cryptozoologist::Dictionary.first_name`
+* `Cryptozoologist::Dictionary.last_name`

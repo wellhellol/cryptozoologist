@@ -3,7 +3,7 @@
 | It... | does this |
 | -- | -- |
 | Returns | String |
-| Respects config? | NO |
+| Respects config? | Animal exclusions only |
 | Arguments | none |
 
 ## Description

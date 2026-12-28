@@ -1,5 +1,25 @@
 # Changelog
 
+## 4.0.0
+
+**Important!!** Now requires Ruby 3.3 or higher. If you're on something older, version 3.2.0 still works.
+
+**Breaking changes**
+
+- `Cryptozoologist.state` raises an `ArgumentError` when you ask for a position outside the name, or a letter that no word starts with. It used to crash or hand back nonsense like "Oregonrat".
+- excluding every animal dictionary, or every color dictionary, now raises an error when you configure it, instead of crashing later
+- `:quantity` is the only dictionary you can include. A few others, like `:states`, used to work by accident.
+- `Cryptozoologist::Addresses` and `Cryptozoologist::Cities` moved to `Cryptozoologist::Dictionaries::Addresses` and `Cryptozoologist::Dictionaries::Cities`
+
+**Bug fixes**
+
+- `Cryptozoologist.state` no longer changes the string you pass in, and it accepts frozen strings
+- `Cryptozoologist.state` no longer crashes at random on Hawai'i, or when you exclude `:common` animals
+- quantity words stick around when you set `order` after `include`
+- repeating a dictionary in your `order` no longer squishes two words together
+- changing the array you passed to `order` no longer changes your configuration
+- no more repeated words in the clothing, first name, and last name dictionaries
+
 ## 3.2.0
 
 - executive decision to remove some choice words from the dictionaries
@@ -7,7 +27,7 @@
 **New features!**
 
 - added a state method - create fun state names like "Californiguana" with `Cryptozoologist.state`
-- added a name method - generates an user animal name `Cryptozoologist.name`!
+- added a name method - generates an animal name for a person with `Cryptozoologist.full_name`!
 
 ## 3.1.0
 

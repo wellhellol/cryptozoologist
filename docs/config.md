@@ -17,7 +17,7 @@ Configuration blocks look like this:
   Cryptozoologist.configure do |config|
     config.exclude = []
     config.include = []
-    config.order = []
+    config.order = [:colors, :animals, :clothing]
     config.delimiter = ''
   end
 ```
@@ -26,14 +26,14 @@ Configuration blocks look like this:
 
 - `exclude` (array of symbols) allows you to exclude dictionary subtypes; defaults to no exclusions
 - `include` (array of symbols) allows you to include optional dictionaries; defaults to no inclusions
-- `order` (array of symbols) allows you to change the word order; defaults to `animal-color-clothing`
+- `order` (array of symbols) allows you to change the word order; defaults to `color-animal-clothing`
 - `delimiter` (string) allows you to specify a delimiter; defaults to `-`
 
 ### Include
 
 Options: array of symbols
 
-- `:quantity`: adds words from the `Quantity` dictionary to the end of your string when calling the `random` method
+- `:quantity`: adds words from the `Quantity` dictionary to the start of your string when calling the `random` method, and mixes them into your sentences when calling the [`lorem`](lorem.md) method
 
 Example:
 
@@ -51,8 +51,10 @@ Options: array of symbols
   - `:common`, `:mythical`
 - colors (1 of 2 allowed):
   - `:paint`, `:web`
+- cities (either or both allowed, only changes the [`city`](city.md) method):
+  - `:words`, `:terminologies`
 
-**Note:** you can only use _2 exclusions_ in your config, once from each dictionary. 
+**Note:** you have to keep at least one animal dictionary and one color dictionary. Excluding both of either kind raises a `Cryptozoologist::Errors::Configuration` error.
 
 Valid:
 
@@ -75,7 +77,7 @@ Invalid:
     config.exclude = [:paint, :web]
   end
 
-  # what are you doing?!
+  # what are you doing?! (still no color dictionaries)
   Cryptozoologist.configure do |config|
     config.exclude = [:common, :paint, :web]
   end

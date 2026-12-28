@@ -1,3 +1,8 @@
+---
+name: New feature
+about: Suggest something new for the gem
+---
+
 **Summary**
 
 _A brief description providing a high-level overview of the feature to be added._

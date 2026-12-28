@@ -1,3 +1,8 @@
+---
+name: Bug report
+about: Something went wrong
+---
+
 **Gem version:** ?
 **Ruby version:**
 **Method:** _what method are you calling? Cryptozoologist.city, etc_
