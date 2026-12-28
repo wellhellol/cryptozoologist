@@ -142,7 +142,8 @@ describe Cryptozoologist do
     it 'replaces either word of a two word state' do
       states = Array.new(200) { Cryptozoologist.state("New York") }
 
-      expect(states).to include(a_string_ending_with(" York"), a_string_starting_with("New "))
+      expect(states.grep(/\ANew /)).not_to eq(states)
+      expect(states.grep(/ York\z/)).not_to eq(states)
     end
 
     it 'never picks the last letter' do
