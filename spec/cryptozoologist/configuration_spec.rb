@@ -48,6 +48,27 @@ describe Cryptozoologist::Configuration do
     end
   end
 
+  context 'excluding every list of one kind' do
+    [[:common, :mythical], [:paint, :web]].each do |exclusions|
+      it "rejects #{exclusions} and stores nothing" do
+        expect {
+          Cryptozoologist.configure do |config|
+            config.exclude = exclusions
+          end
+        }.to raise_error(Cryptozoologist::Errors::Configuration)
+        expect(Cryptozoologist.configuration.exclude).to eq([])
+      end
+    end
+
+    it 'allows one animal list and one color list' do
+      Cryptozoologist.configure do |config|
+        config.exclude = [:common, :paint]
+      end
+
+      expect(Cryptozoologist.configuration.exclude).to eq([:common, :paint])
+    end
+  end
+
   context 'inclusions' do
     it 'filters out invalid inclusions' do
       Cryptozoologist.configure do |config|
@@ -55,6 +76,8 @@ describe Cryptozoologist::Configuration do
       end
 
       expect(Cryptozoologist.configuration.include).to eq([])
+      expect(Cryptozoologist.configuration.order).to eq([:colors, :animals, :clothing])
+      expect(Cryptozoologist.random).to be_instance_of(String)
     end
 
     it 'requires an array' do
@@ -139,6 +162,35 @@ describe Cryptozoologist::Configuration do
           config.order = 1
         end
       }.to raise_error(Cryptozoologist::Errors::Configuration)
+    end
+
+    it 'keeps quantity first when the order is set after it' do
+      Cryptozoologist.configure do |config|
+        config.include = [:quantity]
+        config.order = [:clothing, :colors, :animals]
+      end
+
+      expect(Cryptozoologist.configuration.order).to eq([:quantity, :clothing, :colors, :animals])
+    end
+
+    it 'keeps quantity first when the order is set before it' do
+      Cryptozoologist.configure do |config|
+        config.order = [:clothing, :colors, :animals]
+        config.include = [:quantity]
+      end
+
+      expect(Cryptozoologist.configuration.order).to eq([:quantity, :clothing, :colors, :animals])
+    end
+
+    it 'cannot be changed from outside the configuration' do
+      list = [:clothing, :colors, :animals]
+      Cryptozoologist.configure do |config|
+        config.order = list
+      end
+      list << :tacos
+      Cryptozoologist.configuration.order << :tacos
+
+      expect(Cryptozoologist.configuration.order).to eq([:clothing, :colors, :animals])
     end
 
     it 'changes the order of keys' do

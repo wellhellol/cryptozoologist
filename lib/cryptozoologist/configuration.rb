@@ -1,6 +1,6 @@
 module Cryptozoologist
   class Configuration
-    attr_reader :exclude, :delimiter, :order, :include
+    attr_reader :exclude, :delimiter, :include
 
     def initialize
       @exclude = []
@@ -9,12 +9,16 @@ module Cryptozoologist
       @include = []
     end
 
+    def order
+      include_quantity? ? [:quantity, *@order] : @order.dup
+    end
+
     def order=(list)
       raise Errors::Configuration, "Order must be an array" unless list.is_a?(Array)
       raise Errors::Configuration, "Order must contain 3 items" unless list.length == 3
       invalid_keys = list.select { |e| !valid_order.include?(e) }
       raise Errors::Configuration, "Invalid order setting provided: #{invalid_keys}" unless invalid_keys.empty?
-      @order = list
+      @order = list.dup
     end
 
     def delimiter=(string)
@@ -27,12 +31,15 @@ module Cryptozoologist
       raise Errors::Configuration, "Inclusions must be an array" unless inclusions.is_a?(Array)
 
       @include = inclusions.select { |e| valid_inclusions.include?(e) }
-      inclusions += @order
-      @order = inclusions
     end
 
     def exclude=(exclusions)
       raise Errors::Configuration, "Exclusions must be an array" unless exclusions.is_a?(Array)
+
+      [:animals, :colors].each do |type|
+        remaining = Cryptozoologist.subdictionaries[type].keys - exclusions
+        raise Errors::Configuration, "Exclusions must leave at least one list of #{type}" if remaining.empty?
+      end
 
       @exclude = exclusions.select { |e| valid_exclusions.include?(e) }
     end
