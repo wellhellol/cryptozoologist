@@ -60,6 +60,14 @@ describe Cryptozoologist::Configuration do
       end
     end
 
+    it 'allows both city lists' do
+      Cryptozoologist.configure do |config|
+        config.exclude = [:words, :terminologies]
+      end
+
+      expect(Cryptozoologist.configuration.exclude).to eq([:words, :terminologies])
+    end
+
     it 'allows one animal list and one color list' do
       Cryptozoologist.configure do |config|
         config.exclude = [:common, :paint]
@@ -123,7 +131,7 @@ describe Cryptozoologist::Configuration do
         config.delimiter ='$'
       end
 
-      expect(Cryptozoologist.random.match('$')).to be_instance_of(MatchData)
+      expect(Cryptozoologist.random).to include('$')
     end
   end
 
