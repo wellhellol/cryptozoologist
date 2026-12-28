@@ -45,11 +45,9 @@ describe Cryptozoologist do
       end
 
       it 'only has one word from the quantity list' do
+        allow(Cryptozoologist::Dictionary).to receive(:send).with(:animals).and_return(["giant sloth"])
         random = Cryptozoologist.random.split("_")
-        matches = Cryptozoologist::Dictionaries::Quantity.list.select do |word|
-          random.include?(word)
-        end
-        expect(matches.length).to eq(1)
+        expect(random.count("quantity")).to eq(1)
       end
     end
   end
