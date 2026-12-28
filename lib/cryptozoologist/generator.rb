@@ -31,19 +31,12 @@ module Cryptozoologist
     # Generates a string using the dictionaries and delimiter from your config.
     #
     def random
-      string = ""
-      order = Cryptozoologist.configuration.order
-      order.each do |library|
-        word = Dictionary.send(library).sample
-        compound_word = word.split(' ').join(Cryptozoologist.configuration.delimiter)
-        string += "#{compound_word}"
-
-        unless library == Cryptozoologist.configuration.order.last
-          string += "#{Cryptozoologist.configuration.delimiter}"
-        end
+      delimiter = Cryptozoologist.configuration.delimiter
+      words = Cryptozoologist.configuration.order.map do |library|
+        Dictionary.send(library).sample.split(" ").join(delimiter)
       end
 
-      string
+      words.join(delimiter)
     end
 
     # Generates a string for a street address with a number and street. Only
@@ -95,43 +88,56 @@ module Cryptozoologist
 
     private
 
-    #completely replaces one random word from the state with an alliterative word from libraries
+    # Completely replaces one random word from the state with an alliterative word from libraries
     def handle_two_word(state_name, libraries, desired_replace_index)
-      base_state_words = state_name.split(" ")
-      replace_index = desired_replace_index || rand(0..1)
-      base_state_words[replace_index] = get_alliteration(libraries, base_state_words[replace_index][0]).capitalize
-      return base_state_words.join(" ")
+      words = state_name.split(" ")
+      index = desired_replace_index || rand(0..1)
+      raise ArgumentError, "No word at position #{index} in #{state_name.inspect}" if words[index].nil?
+
+      words[index] = get_alliteration(libraries, words[index][0]).capitalize
+      words.join(" ")
     end
 
-    #selects a random key_letter from state_name, and finds an alliterative word from libraries for replacement
+    # Selects a random letter from state_name, and finds an alliterative word from libraries for replacement
     def handle_one_word(state_name, libraries, desired_replace_index)
-      key_letter_index = desired_replace_index || rand(0...state_name.length-1)
-      insert_word = get_alliteration(libraries, state_name[key_letter_index]).downcase
+      index = desired_replace_index || replaceable_positions(state_name, libraries).sample
+      raise ArgumentError, "No letter to replace in #{state_name.inspect}" if index.nil?
+      raise ArgumentError, "No letter at position #{index} in #{state_name.inspect}" if state_name[index].nil?
 
-      #if the randomly selected word from libraries has more letters than the substring from key_letter_index to state_name.length
-      #completely replace that substring
-      if insert_word.length > (state_name.length - key_letter_index) && key_letter_index > 0
-        final_word = state_name.slice(0...key_letter_index) + insert_word
-      #otherwise, replace only the key_letter with the entire random word from libraries
+      insert_word = get_alliteration(libraries, state_name[index]).downcase
+
+      # If the replacement is longer than the rest of the state name, it replaces the rest.
+      # Otherwise, it replaces only the one letter.
+      if insert_word.length > (state_name.length - index) && index > 0
+        final_word = state_name[0...index] + insert_word
       else
-        state_name[key_letter_index] = insert_word
-        final_word = state_name
+        final_word = state_name.dup
+        final_word[index] = insert_word
       end
 
       final_word.capitalize
     end
 
-    #finds a word from libraries that begins with key_letter
-    def get_alliteration(libraries, key_letter)
-      return libraries if libraries.is_a? String #this is the case for testing
-      replacement_options = Dictionary.send(libraries.sample).select { |word| word[0] == key_letter || word[0] == key_letter.downcase }
+    # Every position whose letter starts at least one word, leaving out the last letter
+    def replaceable_positions(state_name, libraries)
+      (0...state_name.length - 1).select { |index| find_word(libraries, state_name[index]) }
+    end
 
-      #default to :animals library if the randomly-selected library has no words that begin with key_letter
-      if replacement_options.empty?
-        replacement_options = Dictionary.send(:animals).select { |word| word[0] == key_letter || word[0] == key_letter.downcase }
+    def get_alliteration(libraries, key_letter)
+      find_word(libraries, key_letter) || raise(ArgumentError, "No word starts with #{key_letter.inspect}")
+    end
+
+    # Finds a word that begins with key_letter, trying libraries in random order and then animals.
+    # A String is a replacement word chosen by the caller, so it always matches.
+    def find_word(libraries, key_letter)
+      return libraries if libraries.is_a?(String)
+
+      [*libraries.shuffle, :animals].each do |library|
+        matches = Dictionary.send(library).select { |word| word.start_with?(key_letter, key_letter.downcase) }
+        return matches.sample if matches.any?
       end
 
-      replacement_options.sample
+      nil
     end
 
     def one_word_animals

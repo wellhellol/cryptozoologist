@@ -52,6 +52,28 @@ describe Cryptozoologist do
     end
   end
 
+  context '#random with words that contain spaces' do
+    it 'puts the delimiter in place of every space' do
+      allow(Cryptozoologist::Dictionary).to receive(:colors).and_return(["burnt orange"])
+      allow(Cryptozoologist::Dictionary).to receive(:animals).and_return(["giant sloth"])
+      allow(Cryptozoologist::Dictionary).to receive(:clothing).and_return(["trench coat"])
+
+      expect(Cryptozoologist.random).to eq("burnt-orange-giant-sloth-trench-coat")
+    end
+  end
+
+  context '#random with a repeated list in the order' do
+    it 'puts a delimiter between every word' do
+      allow(Cryptozoologist::Dictionary).to receive(:animals).and_return(["sloth"])
+      allow(Cryptozoologist::Dictionary).to receive(:colors).and_return(["orange"])
+      Cryptozoologist.configure do |config|
+        config.order = [:animals, :colors, :animals]
+      end
+
+      expect(Cryptozoologist.random).to eq("sloth-orange-sloth")
+    end
+  end
+
   context '#street_address' do
     before do
       @street = Cryptozoologist.street_address.split(" ")
@@ -91,6 +113,84 @@ describe Cryptozoologist do
 
     it 'handles a replacement word shorter than the remainder of the state name' do
       expect(Cryptozoologist.state("Oregon", "Rat", 1)).to eq('Orategon')
+    end
+
+    it 'keeps the rest of the name when the first letter is replaced' do
+      expect(Cryptozoologist.state("Utah", "unicorn", 0)).to eq('Unicorntah')
+    end
+
+    it 'keeps the rest of the name when the replacement is exactly as long' do
+      expect(Cryptozoologist.state("Oregon", "Rat", 3)).to eq('Oreraton')
+    end
+
+    it 'replaces a word with a capitalized match from the requested list' do
+      allow(Cryptozoologist::Dictionary).to receive(:colors).and_return(["orange", "navy"])
+      allow(Cryptozoologist::Dictionary).to receive(:animals).and_return(["newt"])
+
+      expect(Cryptozoologist.state("New York", [:colors], 0)).to eq('Navy York')
+    end
+
+    it 'tries every requested list before giving up' do
+      allow(Cryptozoologist::Dictionary).to receive(:colors).and_return(["onyx"])
+      allow(Cryptozoologist::Dictionary).to receive(:clothing).and_return(["hat"])
+      allow(Cryptozoologist::Dictionary).to receive(:animals).and_return(["sloth"])
+
+      states = Array.new(50) { Cryptozoologist.state("Oregon", [:colors, :clothing], 0) }
+      expect(states.uniq).to eq(['Onyxregon'])
+    end
+
+    it 'replaces either word of a two word state' do
+      states = Array.new(200) { Cryptozoologist.state("New York") }
+
+      expect(states.grep(/\ANew /)).not_to eq(states)
+      expect(states.grep(/ York\z/)).not_to eq(states)
+    end
+
+    it 'never picks the last letter' do
+      allow(Cryptozoologist::Dictionary).to receive_messages(colors: ["sage"], clothing: ["sash"], animals: ["sloth"])
+
+      expect { Cryptozoologist.state("Kansas", [:animals], 5) }.not_to raise_error
+      expect { Cryptozoologist.state("Texas") }.to raise_error(ArgumentError, /Texas/)
+    end
+
+    it 'accepts a frozen state name' do
+      expect(Cryptozoologist.state("Oregon".freeze, "Rat", 1)).to eq('Orategon')
+    end
+
+    it 'never picks the apostrophe in Hawai\'i' do
+      expect { 200.times { Cryptozoologist.state("Hawai'i".dup) } }.not_to raise_error
+    end
+
+    it 'never picks a letter that has no matching word' do
+      Cryptozoologist.configure do |config|
+        config.exclude = [:common]
+      end
+
+      expect { 200.times { Cryptozoologist.state("Texas".dup) } }.not_to raise_error
+    end
+
+    it 'falls back to animals when the requested lists have no matching word' do
+      expect(Cryptozoologist.state("Texas".dup, [:clothing], 2)).to match(/\ATex/)
+    end
+
+    it 'replaces any character when given a replacement word' do
+      expect(Cryptozoologist.state("Hawai'i".dup, "Rat", 5)).to eq('Hawairat')
+    end
+
+    it 'raises when no word starts with the requested letter' do
+      expect { Cryptozoologist.state("Hawai'i".dup, nil, 5) }.to raise_error(ArgumentError, /"'"/)
+    end
+
+    [nil, "Rat"].each do |replacement|
+      it "raises when the position is outside the name and the replacement is #{replacement.inspect}" do
+        expect { Cryptozoologist.state("Oregon".dup, replacement, 99) }.to raise_error(ArgumentError, /99/)
+        expect { Cryptozoologist.state("New York", replacement, 2) }.to raise_error(ArgumentError, /2/)
+      end
+    end
+
+    it 'raises when no letter in the name is usable' do
+      expect { Cryptozoologist.state("1234".dup) }.to raise_error(ArgumentError, /1234/)
+      expect { Cryptozoologist.state("".dup) }.to raise_error(ArgumentError)
     end
   end
 
