@@ -25,7 +25,8 @@ jobs:
         run: bundle exec rspec
       # IRB exits cleanly even after an error, so look for real output.
       - name: Open the console
-        run: echo 'puts "console loaded #{Cryptozoologist::VERSION}"' | bin/console | grep -E '^console loaded [0-9]'
+        run: |
+          echo 'puts "console loaded #{Cryptozoologist::VERSION}"' | bin/console | grep -E '^console loaded [0-9]'
       - name: Build the gem
         run: gem build --strict --output cryptozoologist.gem cryptozoologist.gemspec
       - name: Check that the gem ships no specs
