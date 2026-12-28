@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.3", "3.4", "4.0", "4.1"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - name: Run the specs
+        run: bundle exec rspec
+      # IRB exits cleanly even after an error, so look for real output.
+      - name: Open the console
+        run: echo 'puts "console loaded #{Cryptozoologist::VERSION}"' | bin/console | grep -E '^console loaded [0-9]'
+      - name: Build the gem
+        run: gem build --strict --output cryptozoologist.gem cryptozoologist.gemspec
+      - name: Check that the gem ships no specs
+        run: |
+          gem spec cryptozoologist.gem files > files.txt
+          grep lib/cryptozoologist.rb files.txt
+          ! grep spec/ files.txt
